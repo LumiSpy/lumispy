@@ -571,7 +571,7 @@ class CommonLumi:
         >>> S1 = LumiSpectrum(data = np.ones(4), axes = (DataAxis(axis=np.array([1.54937635, 1.8592496 , 2.32405725, 3.0987288 ]), units="eV"), ))
         >>> S1.to_nm()
         """
-        if self.axes_manager[0].units in ("nm", "µm"):
+        if self.axes_manager.signal_axes[0].units in ("nm", "µm"):
             raise ValueError("Axis unit is already nm/µm.")
 
         nmaxis, factor = axis2nm(self.axes_manager.signal_axes[0])
