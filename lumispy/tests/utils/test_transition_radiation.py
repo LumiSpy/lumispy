@@ -21,7 +21,7 @@ from numpy.testing import assert_allclose
 import pytest
 
 from hyperspy.axes import DataAxis
-from hyperspy.signals import Signal1D, Signal2D
+from hyperspy.signals import ComplexSignal1D, Signal1D, Signal2D
 
 from lumispy.data import supported_optical_constants
 from lumispy.utils.transition_radiation import (
@@ -159,6 +159,24 @@ def test_optical_constants_signal_is_accepted():
     assert np.all(spectrum.data >= 0)
 
 
+@pytest.mark.parametrize(
+    "coordinates, match",
+    [
+        ([600, 500, 400], "strictly increasing"),
+        ([0, 400, 600], "positive and finite"),
+        ([400, 500, np.inf], "positive and finite"),
+    ],
+)
+def test_invalid_custom_optical_axis(coordinates, match):
+    optical = ComplexSignal1D(
+        np.array([-5 + 2j, -2 + 1j, -7 + 3j]),
+        axes=[{"axis": coordinates, "name": "Wavelength", "units": "nm"}],
+    )
+    optical.metadata.set_item("OpticalConstants.data_kind", "relative_permittivity")
+    with pytest.raises(ValueError, match=match):
+        transition_radiation_nm(material_dataset=optical, spectral_axis=[450, 500])
+
+
 def test_hyperspy_axes_are_accepted():
     angular_axis = DataAxis(axis=np.linspace(0, 90, 91))
     spectral_axis = DataAxis(axis=np.array([400.0, 600.0, 800.0]))
@@ -254,8 +272,6 @@ def test_spectral_extrapolation_warns():
 def test_reference_probability():
     # Coenen's TRfarfieldcalculation_nm (85c29f0), constant epsilon = -5 + 2i.
     # Convert its angle-resolved intensity to photons/(electron nm sr).
-    from hyperspy.signals import ComplexSignal1D
-
     optical = ComplexSignal1D(
         np.array([-5 + 2j, -5 + 2j]),
         axes=[{"axis": [400., 600.], "name": "Wavelength", "units": "nm"}],

@@ -260,13 +260,23 @@ def _wavelength_nm_to_coordinate(
     )
 
 
+def _validate_optical_coordinates(coordinates):
+    """Check that the optical constants have valid interpolation coordinates."""
+    if not np.all(np.isfinite(coordinates)) or np.any(coordinates <= 0):
+        raise ValueError("Coordinate values must be positive and finite.")
+    if not np.all(coordinates[1:] > coordinates[:-1]):
+        raise ValueError("Coordinate values must be strictly increasing.")
+
+
 def _validate_spectral_coverage(wavelengths_nm, optical_data):
-    """Raise a Warning when the optical data will be extrapolated."""
+    """Validate the optical axis and warn if the requested range extends beyond it."""
+    coordinates = optical_data.axes_manager.signal_axes[0].axis
+    _validate_optical_coordinates(coordinates)
     requested_coordinates = _wavelength_nm_to_coordinate(wavelengths_nm, optical_data)
     requested_min = float(np.min(requested_coordinates))
     requested_max = float(np.max(requested_coordinates))
-    available_min = float(optical_data.axes_manager[-1].axis[0])
-    available_max = float(optical_data.axes_manager[-1].axis[-1])
+    available_min = float(coordinates[0])
+    available_max = float(coordinates[-1])
 
     tolerance = (
         32
@@ -564,9 +574,6 @@ def optical_constants_to_signal(dataset):
     first_component = np.asarray(first_component, dtype=float)
     second_component = np.asarray(second_component, dtype=float)
 
-    if not np.all(np.isfinite(coordinates)) or np.any(coordinates <= 0):
-        raise ValueError("Coordinate values must be positive and finite.")
-
     if not np.all(np.isfinite(first_component)):
         raise ValueError("The first optical-data component contains non-finite values.")
 
@@ -580,8 +587,7 @@ def optical_constants_to_signal(dataset):
     first_component = first_component[order]
     second_component = second_component[order]
 
-    if not np.all(np.diff(coordinates) > 0):
-        raise ValueError("Coordinate values must be strictly increasing.")
+    _validate_optical_coordinates(coordinates)
 
     signal = ComplexSignal1D(
         first_component + 1j * second_component,
