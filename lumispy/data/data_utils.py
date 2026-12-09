@@ -51,3 +51,31 @@ def nanoparticles():
     with warnings.catch_warnings():
         warnings.simplefilter("ignore", category=UserWarning)
         return hs.load(file_path, mode="r", reader="hspy")
+
+
+def ingan_transient_map():
+    """Load a time-resolved luminescence map of InGaN.
+
+    The dataset contains 30 x 30 navigation positions and 525 time points.
+    The time axis is calibrated in ns.
+
+    Returns
+    -------
+    :py:class:`~lumispy.signals.LumiTransient`
+    """
+    file_path = _resolve_dir().joinpath("InGaN_transient_map.hspy")
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", category=UserWarning)
+        return hs.load(file_path, mode="r", reader="hspy")
+
+
+def gaassb_streak_image():
+    """Load a time-resolved spectrum of a Ga(As,Sb) nanowire.
+
+    The streak image has a wavelength axis in nm and a time axis in ps.
+
+    Returns
+    -------
+    :py:class:`~lumispy.signals.LumiTransientSpectrum`
+    """
+    return hs.load(_resolve_dir() / "GaAsSb_streak_image.hspy")
