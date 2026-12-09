@@ -173,6 +173,15 @@ class TestCommonLumi:
         s.spectral_response_correction(ref, inplace=True)
         assert np.allclose(s.data, LumiSpectrum(exp1).data)
 
+    def test_spectral_response_same_size_shifted_axes(self):
+        sig = LumiSpectrum(np.ones(5))
+        ref = LumiSpectrum(np.arange(1., 6.))
+        ref.axes_manager.signal_axes[0].offset = 0.5
+        with pytest.warns(UserWarning, match="cropped"):
+            sig.spectral_response_correction(ref, inplace=True)
+        np.testing.assert_array_equal(sig.axes_manager.signal_axes[0].axis, [1, 2, 3, 4])
+        np.testing.assert_allclose(sig.data, [1.5, 2.5, 3.5, 4.5])
+
     def test_spectral_response_warns_when_cropped(self):
         s = LumiSpectrum(np.arange(10, dtype=float))
         ref = LumiSpectrum(np.ones(6, dtype=float))
