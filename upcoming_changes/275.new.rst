@@ -1,0 +1,2 @@
+Add gallery examples for fitting a single exponential decay to an InGaN transient
+and two exponential decays to a wavelength-integrated Ga(As,Sb) streak image.
