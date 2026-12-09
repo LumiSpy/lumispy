@@ -176,6 +176,10 @@ def test_hyperspy_axes_are_accepted():
 @pytest.mark.parametrize(
     "kwargs, error, match",
     [
+        ({"angular_axis": (-90, 0)}, ValueError, "Polar angles"),
+        ({"angular_axis": (0, 91)}, ValueError, "Polar angles"),
+        ({"electron_energy": 0}, ValueError, "Electron energy"),
+        ({"spectral_axis": (0, 500)}, ValueError, "Wavelengths"),
         (
             {"angular_axis": (90, 0)},
             ValueError,
@@ -207,3 +211,25 @@ def test_spectral_extrapolation_warns():
 
     assert spectrum.data.shape == (200,)
     assert np.all(np.isfinite(spectrum.data))
+
+
+def test_reference_probability():
+    # Coenen's TRfarfieldcalculation_nm (85c29f0), constant epsilon = -5 + 2i.
+    # Convert its angle-resolved intensity to photons/(electron nm sr).
+    from hyperspy.signals import ComplexSignal1D
+
+    optical = ComplexSignal1D(
+        np.array([-5 + 2j, -5 + 2j]),
+        axes=[{"axis": [400., 600.], "name": "Wavelength", "units": "nm"}],
+    )
+    optical.metadata.set_item("OpticalConstants.data_kind", "relative_permittivity")
+    spectrum, angular = transition_radiation_nm(
+        electron_energy=20, material_dataset=optical, angular_axis=(0, 90, 91),
+        spectral_axis=[400., 600.], return_angle_resolved=True,
+    )
+    assert_allclose(spectrum.data, [2.31456985e-7, 1.54304657e-7], rtol=1e-6, atol=0)
+    assert_allclose(
+        angular.data[[30, 60]],
+        [[3.26921315e-8, 2.17947543e-8], [5.96102776e-8, 3.97401851e-8]],
+        rtol=1e-6, atol=0,
+    )

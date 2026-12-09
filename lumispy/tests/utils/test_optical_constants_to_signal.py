@@ -101,12 +101,12 @@ def test_combined_n_and_k_are_converted_to_signal(tmp_path, monkeypatch):
 def test_separate_n_and_k_are_converted_to_signal(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
     np.savetxt("n.txt", [[0.7, 2.0], [0.5, 1.5]])
-    np.savetxt("k.txt", [[0.7, 0.2], [0.5, 0.1]])
+    np.savetxt("k.txt", [[0.5, 0, 0.1], [0.7, 0, 0.2]])
     dataset = _common_dataset(
         layout="separate_n_k",
         n_file="n.txt",
         k_file="k.txt",
-        k_column=1,
+        k_column=2,
     )
 
     signal = optical_constants_to_signal(dataset)
