@@ -26,6 +26,7 @@ from hyperspy.signals import Signal1D, Signal2D
 from lumispy.data import supported_optical_constants
 from lumispy.utils.transition_radiation import (
     _HC_EV_NM,
+    _calculate_transition_radiation,
     _interpolate_permittivity,
     _load_optical_data,
     _wavelength_nm_to_coordinate,
@@ -176,6 +177,12 @@ def test_hyperspy_axes_are_accepted():
 @pytest.mark.parametrize(
     "kwargs, error, match",
     [
+        ({"angular_axis": (0, 90, None)}, TypeError, "must be an integer"),
+        ({"angular_axis": (0, 90, 1)}, ValueError, "at least two points"),
+        ({"angular_axis": (0, 30, 60, 90)}, ValueError, r"must be \(start, stop\)"),
+        ({"spectral_axis": ["blue", "red"]}, TypeError, "array-like object"),
+        ({"spectral_axis": [500]}, ValueError, "at least two one-dimensional values"),
+        ({"spectral_axis": [400, np.nan]}, ValueError, "only finite values"),
         ({"angular_axis": (-90, 0)}, ValueError, "Polar angles"),
         ({"angular_axis": (0, 91)}, ValueError, "Polar angles"),
         ({"electron_energy": 0}, ValueError, "Electron energy"),
@@ -200,6 +207,37 @@ def test_hyperspy_axes_are_accepted():
 def test_invalid_arguments(kwargs, error, match):
     with pytest.raises(error, match=match):
         transition_radiation_nm(**kwargs)
+
+
+def test_unsupported_optical_axis_units():
+    optical = _load_optical_data("Al_mcpeak")
+    optical.axes_manager.signal_axes[0].units = "s"
+    with pytest.raises(ValueError, match="Unsupported optical-constants axis"):
+        transition_radiation_nm(material_dataset=optical)
+
+
+def test_unknown_optical_representation():
+    optical = _load_optical_data("Al_mcpeak")
+    optical.metadata.OpticalConstants.data_kind = "absorbance"
+    with pytest.raises(ValueError, match="Unknown optical-data representation"):
+        transition_radiation_nm(material_dataset=optical, spectral_axis=[400, 600])
+
+
+@pytest.mark.parametrize(
+    "permittivity, error, match",
+    [
+        ([-5 + 2j], ValueError, "one value for every wavelength"),
+        ([-5 + 2j, np.nan], FloatingPointError, "non-finite values"),
+    ],
+)
+def test_invalid_permittivity(permittivity, error, match):
+    with pytest.raises(error, match=match):
+        _calculate_transition_radiation(
+            angles_deg=np.array([0, 45, 90]),
+            wavelengths_nm=np.array([400, 600]),
+            electron_energy_kev=20,
+            permittivity=permittivity,
+        )
 
 
 def test_spectral_extrapolation_warns():
