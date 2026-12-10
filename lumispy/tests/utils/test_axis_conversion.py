@@ -945,3 +945,67 @@ def test_to_nm(jacobian, variance):
         )
     else:
         assert not S1.metadata.has_item("Signal.Noise_properties.variance")
+
+
+@mark.parametrize(("jacobian"), (True, False))
+def test_metadata(jacobian):
+    syn_axis_data = np.linspace(400, 800, 4)
+    syn_axis = DataAxis(
+        axis=syn_axis_data, name="Wavelength", units="nm", navigate=False
+    )
+    syn_data = np.linspace(1, 10, 4)
+    syn_spectra = LumiSpectrum(data=syn_data)
+    syn_spectra.axes_manager.set_axis(syn_axis, 0)
+    syn_spectra.estimate_poissonian_noise_variance()
+
+    new_syn_eV_spectra = syn_spectra.to_eV(inplace=False, jacobian=jacobian)
+    assert new_syn_eV_spectra.axes_manager.signal_axes[0].units == "eV"
+    assert new_syn_eV_spectra.metadata.axis_conversion.converted == True
+    assert new_syn_eV_spectra.metadata.axis_conversion.history == [
+        {"from": "nm", "to": "eV"}
+    ]
+
+    syn_spectra.to_eV(inplace=True, jacobian=jacobian)
+    assert syn_spectra.axes_manager.signal_axes[0].units == "eV"
+    assert syn_spectra.metadata.axis_conversion.converted == True
+    assert syn_spectra.metadata.axis_conversion.history == [{"from": "nm", "to": "eV"}]
+
+    new_syn_invcm_spectra = new_syn_eV_spectra.to_invcm(
+        inplace=False, jacobian=jacobian
+    )
+    assert new_syn_invcm_spectra.axes_manager.signal_axes[0].units == r"cm$^{-1}$"
+    assert new_syn_invcm_spectra.metadata.axis_conversion.converted == True
+    assert new_syn_invcm_spectra.metadata.axis_conversion.history == [
+        {"from": "nm", "to": "eV"},
+        {"from": "eV", "to": "cm$^{-1}$"},
+    ]
+
+    new_syn_eV_spectra.to_invcm(inplace=True, jacobian=jacobian)
+    assert new_syn_eV_spectra.axes_manager.signal_axes[0].units == r"cm$^{-1}$"
+    assert new_syn_eV_spectra.metadata.axis_conversion.converted == True
+    assert new_syn_eV_spectra.metadata.axis_conversion.history == [
+        {"from": "nm", "to": "eV"},
+        {"from": "eV", "to": "cm$^{-1}$"},
+    ]
+
+    with warns(UserWarning, match=r"Signal has already been converted from nm"):
+        new_syn_nm_spectra = new_syn_invcm_spectra.to_nm(
+            inplace=False, jacobian=jacobian
+        )
+    assert new_syn_nm_spectra.axes_manager.signal_axes[0].units == "nm"
+    assert new_syn_nm_spectra.metadata.axis_conversion.converted == True
+    assert new_syn_nm_spectra.metadata.axis_conversion.history == [
+        {"from": "nm", "to": "eV"},
+        {"from": "eV", "to": "cm$^{-1}$"},
+        {"from": "cm$^{-1}$", "to": "nm"},
+    ]
+
+    with warns(UserWarning, match=r"Signal has already been converted from nm"):
+        new_syn_invcm_spectra.to_nm(inplace=True, jacobian=jacobian)
+    assert new_syn_invcm_spectra.axes_manager.signal_axes[0].units == "nm"
+    assert new_syn_invcm_spectra.metadata.axis_conversion.converted == True
+    assert new_syn_invcm_spectra.metadata.axis_conversion.history == [
+        {"from": "nm", "to": "eV"},
+        {"from": "eV", "to": "cm$^{-1}$"},
+        {"from": "cm$^{-1}$", "to": "nm"},
+    ]

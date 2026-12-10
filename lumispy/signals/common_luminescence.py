@@ -374,6 +374,21 @@ class CommonLumi:
         """Utility function to perform the data and variance conversion for
         signal unit transformations.
         """
+        oldaxis = self.axes_manager.signal_axes[0]
+        oldunit = oldaxis.units
+        newunit = newaxis.units
+
+        conversion_history = (
+            list(self.metadata.axis_conversion.history)
+            if self.metadata.has_item("axis_conversion.history")
+            else []
+        )
+
+        if any(entry.get("from") == newaxis.units for entry in conversion_history):
+            warn(
+                f"Signal has already been converted from {newaxis.units}.", UserWarning
+            )
+
         olddata = np.copy(self.isig[::-1].data if flipdata else self.data)
 
         # convert data
@@ -401,7 +416,6 @@ class CommonLumi:
                 copy_learning_results=False,
             )
         # convert axis
-        oldaxis = self.axes_manager.signal_axes[0]
         axind = self.axes_manager.signal_axes[0].index_in_axes_manager
         # workaround for bug in set_axis that changes wrong axis
         if self.axes_manager.signal_dimension == 2:
@@ -445,6 +459,11 @@ class CommonLumi:
                             copy_learning_results=False,
                         )
                     )
+
+        conversion_history.append({"from": oldunit, "to": newunit})
+        d = {"axis_conversion": {"converted": True, "history": conversion_history}}
+        self.metadata.add_dictionary(d) if inplace else s2.metadata.add_dictionary(d)
+
         if not inplace:
             return s2
         else:
