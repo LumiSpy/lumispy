@@ -30,11 +30,7 @@
    LazyPLSpectrum
 
 .. automodule:: lumispy.signals.common_luminescence
-   :ignore-module-all:
    :members:
-   :no-undoc-members:
-   :private-members:
-   :show-inheritance:
 .. automodule:: lumispy.signals.common_transient
    :members:
 .. automodule:: lumispy.signals
