@@ -258,40 +258,35 @@ class CommonLumi:
         -------
         Signal object
         """
-        sig = self if inplace else self.deepcopy()
+        sig = self
+        sig_ax = self.axes_manager.signal_axes[0]
+        ref_ax = ref.axes_manager.signal_axes[0]
+        crop = None
 
-
-        ax = -2 if sig._signal_dimension == 2 else -1 
-        sig_ax = sig.axes_manager[ax]
-        ref_ax = ref.axes_manager[-1]
-
-        if (
-            not (sig_ax.axis.all() == sig_ax.axis.all())
-            or not (sig_ax.is_uniform == ref_ax.is_uniform)
-            or not (sig_ax.size == ref_ax.size)
-        ):
-            ref_min = ref_ax.axis.min()
-            ref_max = ref_ax.axis.max()
-            sig_min = sig_ax.axis.min()
-            sig_max = sig_ax.axis.max()
-            if sig_min < ref_min or sig_max > ref_max:
-                if sig_max < ref_min or sig_min > ref_max:
-                    raise ValueError("""
-                        The signal axis range does not overlap with the
-                        reference spectrum axis range.
-                        """)
+        if not np.array_equal(sig_ax.axis, ref_ax.axis):
+            lower, upper = ref_ax.low_value, ref_ax.high_value
+            if sig_ax.low_value < lower or sig_ax.high_value > upper:
+                # Match HyperSpy's upper-exclusive crop when trimming that edge.
+                inside = (sig_ax.axis >= lower) & (sig_ax.axis <= upper)
+                if sig_ax.high_value > upper:
+                    inside &= sig_ax.axis < upper
+                overlap = np.flatnonzero(inside)
+                if not overlap.size:
+                    raise ValueError("The signal axis range does not overlap with the reference spectrum.")
                 warn(
                     "The reference signal axis range is smaller than the signal axis range, "
                     "the signal is cropped to the reference range."
                 )
-                sig = sig.isig[ref_min:ref_max]
-                sig_ax = sig.axes_manager[ax]
-
+                crop = slice(int(overlap[0]), int(overlap[-1]) + 1)
+                sig = self.isig[crop]
+                sig_ax = sig.axes_manager.signal_axes[0]
             ref = ref.interpolate_on_axis(sig_ax, -1, inplace=False)
 
         result = op(sig, ref)
 
         if inplace:
+            if crop is not None:
+                self.crop(self.axes_manager.signal_axes[0], crop.start, crop.stop)
             self.data = result.data
             return self
         return result
@@ -299,6 +294,8 @@ class CommonLumi:
     def spectral_response_correction(self, ref, inplace=False):
         """Correct the spectral response of the signal by multiplying with a reference
         spectrum. For example applying grating, detector or system spectral response curves.
+
+        See :ref:`spectral_response` for an experimental calibration example.
 
         Parameters
         ----------
@@ -317,6 +314,8 @@ class CommonLumi:
     def calculate_spectral_response(self, ref, inplace=False):
         """Calculate the spectral response by dividing the signal by a reference
         spectrum.
+
+        See :ref:`spectral_response` for the use of transition radiation as a reference.
 
         Parameters
         ----------

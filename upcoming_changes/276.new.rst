@@ -1,0 +1,2 @@
+Add a gallery example using aluminium transition radiation to calculate a relative
+spectral response correction and apply it to a dark-subtracted AlN spectrum.

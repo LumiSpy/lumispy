@@ -40,6 +40,42 @@ analysis (therefore the default is ``inplace=False``).
 
     >>> s.normalize(pos=450)
 
+
+
+.. _measured_background:
+
+Removing a measured background spectrum
+=======================================
+
+A dark spectrum measured with the same detector settings can be subtracted
+using the :external:meth:`~hyperspy.api.signals.Signal1D.remove_background`
+method (HyperSpy 2.5.0 or later). The ``Scalable fixed pattern`` background type
+accepts a measured :external:class:`~hyperspy.api.signals.Signal1D`. Here the
+AlN spectrum is averaged over all map positions before subtraction.
+
+.. code-block:: python
+
+    >>> import lumispy as lum
+    >>> s = lum.data.AlN_Spectrum().mean()
+    >>> bkg = lum.data.AlN_bkg()
+    >>> corrected = s.remove_background(
+    ...     signal_range="full",
+    ...     background_type="Scalable fixed pattern",
+    ...     background_signal=bkg,
+    ...     yscale=False,
+    ... )
+
+The ``yscale=False`` option (the default, shown explicitly above) subtracts
+the recorded background without fitting an additional scaling factor. Use
+``yscale=True`` to estimate a scale factor
+from a selected signal range, or pass a fixed numerical value if the scaling is
+known. A matching exposure time, binning, calibration and acquisition setup
+should be verified before subtracting experimental measurements.
+
+The older :meth:`~.signals.luminescence_spectrum.LumiSpectrum.remove_background_from_file`
+method is deprecated. See the :ref:`example gallery <examples-index>` for a
+complete example.
+
 .. _peak_props:
 
 Peak positions and properties
@@ -214,3 +250,53 @@ HyperSpy <signal.indexing>`.
     >>> s.crop_edges(crop_px=2)
 
 *[TODO: add possibility to crop different amounts of pixels on different sides]*
+
+
+.. _spectral_response:
+
+Spectral response correction
+============================
+
+A calibration measurement records the product of the incident spectrum and
+the wavelength-dependent sensitivity of the optical system. A reference can
+be a calibrated lamp spectrum or transition radiation from a known metal.
+Subtract the detector background and express both spectra per unit wavelength.
+Dividing the reference by the measurement gives a multiplicative correction
+curve, which can be scaled to unity at a reference wavelength for relative
+measurements. Apply it to a dark-subtracted sample spectrum acquired with
+the same optical settings.
+
+The :ref:`aluminium transition-radiation example
+<sphx_glr_auto_examples_data_processing_transition_radiation_response.py>`
+shows how to calculate and apply this curve.
+
+.. _optical_constants:
+
+Optical constants
+-----------------
+
+Transition-radiation modelling can provide a reference for determining the
+spectral response of a cathodoluminescence setup. LumiSpy includes optical
+constants for several materials as HyperSpy ``ComplexSignal1D`` datasets.
+Use :func:`~lumispy.data.list_optical_constants` to print the available
+names or :func:`~lumispy.data.supported_optical_constants` to obtain them as a
+tuple. Load one with :func:`~lumispy.data.load_optical_constants`.
+
+The dataset's signal-axis name and units specify wavelength (nm or µm) or
+photon energy (eV); ``OpticalConstants.data_kind`` identifies whether the
+complex values are refractive indices or relative permittivities. See the
+``lumispy/data/optical_constants/README.md`` file for the text-file import
+format and :func:`~lumispy.utils.optical_constants_to_signal` for conversion.
+
+.. code-block:: python
+
+    >>> import lumispy as lum
+    >>> lum.data.list_optical_constants()  # doctest: +SKIP
+    >>> data = lum.data.load_optical_constants("Al_mcpeak")
+    >>> spectrum = lum.utils.transition_radiation_nm(
+    ...     material_dataset=data, spectral_axis=(400.0, 800.0, 5)
+    ... )
+
+The calculated spectrum can be used when comparing a measured CL spectrum to
+a modelled transition-radiation response. Experimental geometry and detector
+settings must still be accounted for when deriving an instrument response.

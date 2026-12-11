@@ -6,6 +6,7 @@
 .. autosummary::
    :nosignatures:
 
+    aluminium_tr
     asymmetric_peak_map
     nanoparticles
 

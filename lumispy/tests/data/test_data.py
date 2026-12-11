@@ -31,3 +31,14 @@ def test_nanoparticles():
     assert isinstance(s, lum.signals.CLSEMSpectrum)
     assert s.axes_manager.navigation_dimension == 2
     assert s._signal_type == "CL_SEM"
+
+
+def test_aluminium_tr():
+    spectrum = lum.data.aluminium_tr()
+    assert isinstance(spectrum, lum.signals.LumiSpectrum)
+    wavelength = spectrum.axes_manager.signal_axes[0]
+    assert wavelength.size == 2048
+    assert wavelength.units == "nm"
+    assert 127 < wavelength.low_value < 128
+    assert 872 < wavelength.high_value < 873
+    assert spectrum.metadata.Acquisition_instrument.SEM.beam_energy == 20
