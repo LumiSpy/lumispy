@@ -5,7 +5,9 @@
 
 .. autosummary::
    :nosignatures:
-
+   
+   common_luminescence.CommonLumi
+   common_transient.CommonTransient
    CLSEMSpectrum
    CLSTEMSpectrum
    CLSpectrum
@@ -27,5 +29,9 @@
    LazyLumiTransientSpectrum
    LazyPLSpectrum
 
+.. automodule:: lumispy.signals.common_luminescence
+   :members:
+.. automodule:: lumispy.signals.common_transient
+   :members:
 .. automodule:: lumispy.signals
    :members:
