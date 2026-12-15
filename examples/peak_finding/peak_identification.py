@@ -7,6 +7,7 @@ Locate two emission bands at one position in an InGaN spectrum image using
 Locate two emission bands in an InGaN spectrum image using
 :external:meth:`~hyperspy.api.signals.Signal1D.find_peaks1D_ohaver`. For simplicity,
 we focus on a single spectrum and a selected signal range containing 2 clear peaks.
+"""
 
 # %%
 import hyperspy.api as hs
