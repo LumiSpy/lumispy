@@ -16,9 +16,9 @@ s.plot()
 
 # %%
 # Remove the constant background and isolate the short-wavelength band.
-corrected = s.remove_background(signal_range=(348.0, 360.0), background_type="Offset")
-centroid = corrected.centroid(signal_range=(370.0, 440.0))
-centroid.plot(cmap="viridis")
+s = s.remove_background(signal_range=(348.0, 360.0), background_type="Offset")
+com = s.centroid(signal_range=(370.0, 440.0))
+com.plot(cmap="viridis")
 
 # sphinx_gallery_start_ignore
 # sphinx_gallery_thumbnail_number = 2

@@ -22,6 +22,7 @@ s_eV.plot()
 
 # %%
 # The intensity is rescaled by the :ref:`jacobian` during conversion,
+# (unless ``jacobian=False`` is passed)
 # which also increases the apparent noise at low energies in this example.
 # The conversion also supports wavelength axes expressed in µm.
 
