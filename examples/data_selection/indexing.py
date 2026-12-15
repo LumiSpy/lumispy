@@ -39,7 +39,7 @@ s.inav[0, 0].data
 # %%
 # Select a range along the first navigation axis at a fixed position on the
 # second axis.
-s.inav[1:3, 0].data
+s.inav[1:2, 0].data
 
 # %%
 # Indexing with calibrated axis values
@@ -60,12 +60,15 @@ s_sin = hs.signals.Signal1D(
     ],
 )
 
-# Integer slice bounds are indices.
+# %%
+# Slicing by integer bounds is based on pixel indices.
 by_index = s_sin.isig[0:500]
 
-# Floating-point slice bounds are calibrated axis values, here radians.
+# %%
+# Slicing by floating-point bounds is using calibrated axis values, here radians.
 by_units = s_sin.isig[0.0 : np.pi]
 
+# %%
 # An illustrative highlight: the Matplotlib shading is added separately
 # for this figure; it is not part of the isig operation itself.
 fig, ax = plt.subplots()
@@ -74,6 +77,7 @@ ax.axvspan(0, np.pi, alpha=0.25, label="Selected range: 0 to pi rad")
 ax.set(xlabel="Angle (rad)", ylabel="sin(angle)")
 ax.legend()
 
+# %%
 # Both slices select approximately the first half of the signal.
 by_index.plot()
 by_units.plot()
@@ -85,6 +89,7 @@ by_units.plot()
 # Navigation and signal axes can be indexed consecutively.
 s.inav[2, 1].isig[0].data
 
+# %%
 # Sliced signals may share their underlying NumPy data with the original.
 # In-place changes to one array can therefore affect the other.
 np.shares_memory(s.data, s.inav[0, 0].data)

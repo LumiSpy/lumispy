@@ -1,5 +1,5 @@
 """
-Peak width (FWHM) after background subtraction
+Peak width (FWHM)
 ==============================================
 
 This example uses :external:meth:`~hyperspy.api.signals.Signal1D.estimate_peak_width`
@@ -17,11 +17,12 @@ s.plot()
 # %%
 # Estimate a constant background in the 348–360 nm range and subtract it
 # without interactive parameter selection.
-corrected = s.remove_background(signal_range=(348.0, 360.0), background_type="Offset")
+s = s.remove_background(signal_range=(348.0, 360.0), background_type="Offset")
 
+# %%
 # Limit the analysis to the short-wavelength band. A width is undefined where the
 # spectrum has more or fewer than two half-maximum crossings.
-peak = corrected.isig[370.0:440.0]
+peak = s.isig[370.0:440.0]
 width = peak.estimate_peak_width()
 width.metadata.Signal.quantity = "Peak width (nm)"
 

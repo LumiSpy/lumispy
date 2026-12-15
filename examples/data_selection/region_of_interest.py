@@ -7,7 +7,7 @@ nanoparticles in a cathodoluminescence spectrum image and compare their mean
 spectra.
 
 Other ROI types are demonstrated in the `HyperSpy ROI gallery
-<https://hyperspy.org/hyperspy-doc/current/auto_examples/region_of_interest/index.html>`__.
+:external+hyperspy:ref:`HyperSpy ROI gallery <sphx_glr_auto_examples_region_of_interest>`.
 For a line profile, see :ref:`sphx_glr_auto_examples_plotting_extraction_of_linescan.py`.
 """
 
@@ -36,6 +36,7 @@ rois = [
     for px, py in centers
 ]
 
+# %%
 # Plot the selected spectral range and display both ROIs on the navigator.
 selected.plot()
 rois[0].add_widget(selected, color="tab:blue")
@@ -47,6 +48,7 @@ rois[1].add_widget(selected, color="tab:orange")
 mean_1 = rois[0](s).nanmean()
 mean_2 = rois[1](s).nanmean()
 
+# %%
 # Plot the two mean spectra for comparison.
 hs.plot.plot_spectra([mean_1, mean_2], legend=["ROI 1", "ROI 2"])
 
