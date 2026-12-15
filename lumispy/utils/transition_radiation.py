@@ -60,7 +60,7 @@ def transition_radiation_nm(
         ``lumispy/data/optical_constants/README.md``. Use
         :func:`lumispy.data.list_optical_constants` to display the names.
     angular_axis : tuple, array-like, or hyperspy.axes.BaseDataAxis, optional
-        Emission-angle axis in degrees. A two-element tuple is interpreted as
+        Polar emission angles in degrees, from 0 to 90. A two-element tuple is interpreted as
         ``(start, stop)`` and creates 200 points. A three-element tuple is
         interpreted as ``(start, stop, number_of_points)``. Other array-like
         inputs are used as explicit axis values.
@@ -83,6 +83,13 @@ def transition_radiation_nm(
     """
     angles_deg = _axis_to_numpy(angular_axis)
     wavelengths_nm = _axis_to_numpy(spectral_axis)
+
+    if angles_deg[0] < 0 or angles_deg[-1] > 90:
+        raise ValueError("Polar angles must lie between 0 and 90 degrees.")
+    if np.any(wavelengths_nm <= 0):
+        raise ValueError("Wavelengths must be positive.")
+    if not np.isfinite(electron_energy) or electron_energy <= 0:
+        raise ValueError("Electron energy must be positive and finite.")
 
     if isinstance(material_dataset, str):
         optical_data = _load_optical_data(material_dataset)
@@ -253,13 +260,23 @@ def _wavelength_nm_to_coordinate(
     )
 
 
+def _validate_optical_coordinates(coordinates):
+    """Check that the optical constants have valid interpolation coordinates."""
+    if not np.all(np.isfinite(coordinates)) or np.any(coordinates <= 0):
+        raise ValueError("Coordinate values must be positive and finite.")
+    if not np.all(coordinates[1:] > coordinates[:-1]):
+        raise ValueError("Coordinate values must be strictly increasing.")
+
+
 def _validate_spectral_coverage(wavelengths_nm, optical_data):
-    """Raise a Warning when the optical data will be extrapolated."""
+    """Validate the optical axis and warn if the requested range extends beyond it."""
+    coordinates = optical_data.axes_manager.signal_axes[0].axis
+    _validate_optical_coordinates(coordinates)
     requested_coordinates = _wavelength_nm_to_coordinate(wavelengths_nm, optical_data)
     requested_min = float(np.min(requested_coordinates))
     requested_max = float(np.max(requested_coordinates))
-    available_min = float(optical_data.axes_manager[-1].axis[0])
-    available_max = float(optical_data.axes_manager[-1].axis[-1])
+    available_min = float(coordinates[0])
+    available_max = float(coordinates[-1])
 
     tolerance = (
         32
@@ -472,27 +489,21 @@ def optical_constants_to_signal(dataset):
             **dataset["loadfile_kwargs"],
         )
 
-        required_column = max(
-            dataset["coordinate_column"],
-            dataset["n_column"],
-            dataset["k_column"],
-        )
-        _validate_data_columns(
-            n_data,
-            required_column,
-            dataset["n_file"],
-        )
-        _validate_data_columns(
-            k_data,
-            required_column,
-            dataset["k_file"],
-        )
+        coordinate_column = dataset["coordinate_column"]
+        for table, component in ((n_data, "n"), (k_data, "k")):
+            _validate_data_columns(
+                table,
+                max(coordinate_column, dataset[f"{component}_column"]),
+                dataset[f"{component}_file"],
+            )
 
         if n_data.shape[0] != k_data.shape[0]:
             raise ValueError("The n and k datasets have different lengths.")
 
-        n_coordinates = n_data[:, dataset["coordinate_column"]]
-        k_coordinates = k_data[:, dataset["coordinate_column"]]
+        n_data = n_data[np.argsort(n_data[:, coordinate_column])]
+        k_data = k_data[np.argsort(k_data[:, coordinate_column])]
+        n_coordinates = n_data[:, coordinate_column]
+        k_coordinates = k_data[:, coordinate_column]
 
         if not np.allclose(n_coordinates, k_coordinates, rtol=1e-12, atol=0):
             raise ValueError("The n and k datasets have different coordinate values.")
@@ -563,9 +574,6 @@ def optical_constants_to_signal(dataset):
     first_component = np.asarray(first_component, dtype=float)
     second_component = np.asarray(second_component, dtype=float)
 
-    if not np.all(np.isfinite(coordinates)) or np.any(coordinates <= 0):
-        raise ValueError("Coordinate values must be positive and finite.")
-
     if not np.all(np.isfinite(first_component)):
         raise ValueError("The first optical-data component contains non-finite values.")
 
@@ -579,8 +587,7 @@ def optical_constants_to_signal(dataset):
     first_component = first_component[order]
     second_component = second_component[order]
 
-    if not np.all(np.diff(coordinates) > 0):
-        raise ValueError("Coordinate values must be strictly increasing.")
+    _validate_optical_coordinates(coordinates)
 
     signal = ComplexSignal1D(
         first_component + 1j * second_component,
