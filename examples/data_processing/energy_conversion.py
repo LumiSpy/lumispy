@@ -21,9 +21,9 @@ s_eV = s.to_eV(inplace=False)
 s_eV.plot()
 
 # %%
-# The intensity is rescaled by the :ref:`jacobian` during conversion,
-# (unless ``jacobian=False`` is passed)
-# which also increases the apparent noise at low energies in this example.
+# By default, the conversion rescales intensity using the :ref:`jacobian`.
+# This also increases the apparent noise at low energies in this example.
+# Pass ``jacobian=False`` to disable rescaling.
 # The conversion also supports wavelength axes expressed in µm.
 
 # sphinx_gallery_start_ignore

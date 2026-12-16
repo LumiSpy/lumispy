@@ -15,8 +15,8 @@ s = lum.data.asymmetric_peak_map()
 m = s.create_model()
 
 # %%
-# Define two components :py:class:`hyperspy.api.model.components1D.SkewNormal` 
-# (with a starting value for the peak position of `x0=650`) for the asymmetric peak and 
+# Define two components :py:class:`hyperspy.api.model.components1D.SkewNormal`
+# (with a starting peak position of ``x0=650``) for the asymmetric peak and
 # :py:class:`hyperspy.api.model.components1D.Offset` for the background. Then, append
 # these components to the model.
 # Fix the offset at 5 so that it remains constant during fitting by setting the component as non-free.
@@ -30,7 +30,7 @@ m.print_current_values()
 
 # %%
 # Fit the spectrum at the current navigation position.
-# Plot the result and print the used fit parameters.
+# Plot the result and print the fitted parameters.
 m.fit()
 m.plot()
 m.print_current_values()

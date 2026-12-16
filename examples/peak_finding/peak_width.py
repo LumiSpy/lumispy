@@ -1,6 +1,6 @@
 """
 Peak width (FWHM)
-==============================================
+=================
 
 This example uses :external:meth:`~hyperspy.api.signals.Signal1D.estimate_peak_width`
 to estimate the full width at half maximum (FWHM) of a luminescence peak

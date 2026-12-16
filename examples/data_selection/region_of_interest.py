@@ -6,7 +6,7 @@ This example uses :external:class:`~hyperspy.api.roi.CircleROI` to select two
 nanoparticles in a cathodoluminescence spectrum image and compare their mean
 spectra.
 
-Other ROI types are demonstrated in the `HyperSpy ROI gallery
+For other ROI shapes, see the
 :external+hyperspy:ref:`HyperSpy ROI gallery <sphx_glr_auto_examples_region_of_interest>`.
 For a line profile, see :ref:`sphx_glr_auto_examples_plotting_extraction_of_linescan.py`.
 """
