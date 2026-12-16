@@ -12,33 +12,29 @@ and the ``Scalable fixed pattern`` background model (HyperSpy >= 2.5).
 # (single spectrum).
 import lumispy as lum
 
-s = lum.data.AlN_Spectrum()
-s = s.mean()
-bkg = lum.data.AlN_bkg()
+spec = lum.data.AlN_spectrum().mean()
+bkg = lum.data.AlN_background()
 
 # %%
-# Plot the spectrum averaged over all positions in the AlN map.
-s.plot()
+# Plot the mean spectrum to keep the comparison in one dimension. The same
+# subtraction can be applied at every position of the original spectrum image.
+spec.plot()
 
 # %%
-# Subtract the measured dark spectrum from the mean spectrum.
-# ``signal_range='full'`` enables non-interactive subtraction across the
-# complete spectrum. ``yscale=False`` is already the default; it is shown
-# explicitly to emphasize that no additional scale factor is fitted.
-# Different acquisition settings may require background scaling.
-corrected = s.remove_background(
+# The measured dark spectrum includes the detector offset of about
+# 300 counts per channel for this acquisition.
+bkg.plot()
+
+# %%
+# Subtract the measured dark spectrum across the full wavelength range.
+# The default, ``yscale=False``, keeps the measured background amplitude.
+corr = spec.remove_background(
     signal_range="full",
     background_type="Scalable fixed pattern",
     background_signal=bkg,
     yscale=False,
 )
-
-# Plot the background-corrected mean spectrum.
-corrected.plot()
-
-# %%
-# Show the measured dark background used for the subtraction.
-bkg.plot()
+corr.plot()
 
 # sphinx_gallery_start_ignore
 # sphinx_gallery_thumbnail_number = 2

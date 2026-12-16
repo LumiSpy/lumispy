@@ -33,8 +33,8 @@ def test_nanoparticles():
     assert s._signal_type == "CL_SEM"
 
 
-def test_aluminium_tr():
-    spectrum = lum.data.aluminium_tr()
+def test_Al_transition_radiation():
+    spectrum = lum.data.Al_transition_radiation()
     assert isinstance(spectrum, lum.signals.LumiSpectrum)
     wavelength = spectrum.axes_manager.signal_axes[0]
     assert wavelength.size == 2048

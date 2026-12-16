@@ -7,14 +7,13 @@ LumiSpy stores the bundled optical constants as HyperSpy `.hspy` files. Each fil
 The signal axis must contain positive, unique spectral coordinates in strictly
 increasing order. Its **name** and **units** describe the spectral coordinate:
 
-- ``signal.axes_manager.signal_axes[0].name``: ``"wavelength"`` (case-insensitive)
+- ``signal.axes_manager.signal_axes[0].name``: ``"Wavelength"`` (case-insensitive)
   with units ``"µm"`` or ``"nm"``; or
 - ``"Photon energy"`` with units ``"eV"``.
 
 The spectral coordinate and its units are taken directly from the HyperSpy axis;
 no duplicate ``OpticalConstants.spectral_variable`` or
-``OpticalConstants.spectral_unit`` metadata fields are required. Older files may
-still contain these fields, but they are ignored by the TR calculation.
+``OpticalConstants.spectral_unit`` metadata fields are required.
 
 The complex signal data represent either:
 
@@ -98,7 +97,7 @@ dataset = {
         "delimiter": ",",
         "skiprows": 1,
     },
-    "coordinate": "wavelength",
+    "coordinate": "Wavelength",
     "coordinate_units": "µm",
     "coordinate_column": 0,
     "n_column": 1,

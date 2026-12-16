@@ -312,24 +312,24 @@ class CommonLumi:
         return self._signal_math(ref, operator.mul, inplace)
 
     def calculate_spectral_response(self, ref, inplace=False):
-        """Calculate the spectral response by dividing the signal by a reference
-        spectrum.
+        """Divide a reference spectrum by the measured calibration signal.
 
-        See :ref:`spectral_response` for the use of transition radiation as a reference.
+        The correction curve is calculated on the measurement wavelength axis.
+        See :ref:`spectral_response` for a transition-radiation example.
 
         Parameters
         ----------
-        ref: Signal 1D object
-            Reference spectrum to be used for calculation.
-        inplace: boolean, optional
-            If ``False`` (default), a new signal object is created and returned.
-            Otherwise, the operation is performed on the original signal object.
+        ref : Signal1D
+            Known reference spectrum for the calibration measurement.
+        inplace : bool, default False
+            Store the correction curve in the measured signal when True.
 
         Returns
         -------
         Signal object
+            The resulting curve, or the modified calling signal when inplace.
         """
-        return self._signal_math(ref, operator.truediv, inplace)
+        return self._signal_math(ref, lambda measured, standard: standard / measured, inplace)
 
     def _reset_variance_linear_model(self):
         """Reset the variance linear model parameters to their default values,

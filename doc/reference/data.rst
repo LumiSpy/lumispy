@@ -6,7 +6,7 @@
 .. autosummary::
    :nosignatures:
 
-    aluminium_tr
+    Al_transition_radiation
     asymmetric_peak_map
     nanoparticles
 

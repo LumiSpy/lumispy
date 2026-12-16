@@ -53,32 +53,32 @@ def nanoparticles():
         return hs.load(file_path, mode="r", reader="hspy")
 
 
-def AlN_Spectrum():
+def AlN_spectrum():
     """Load an experimental AlN spectrum image with two navigation dimensions.
 
     Returns
     -------
     :py:class:`~lumispy.signals.LumiSpectrum`
     """
-    file_path = _resolve_dir().joinpath("AlN_Spectrum.hspy")
+    file_path = _resolve_dir().joinpath("AlN_spectrum.hspy")
     with warnings.catch_warnings():
         warnings.simplefilter("ignore", category=UserWarning)
         return hs.load(file_path, mode="r", reader="hspy")
 
 
-def AlN_bkg():
+def AlN_background():
     """Load the measured AlN dark background as a single spectrum.
 
     Returns
     -------
     :py:class:`~lumispy.signals.LumiSpectrum`
     """
-    file_path = _resolve_dir().joinpath("AlN_bkg.hspy")
+    file_path = _resolve_dir().joinpath("AlN_background.hspy")
     with warnings.catch_warnings():
         warnings.simplefilter("ignore", category=UserWarning)
         return hs.load(file_path, mode="r", reader="hspy")
 
 
-def aluminium_tr():
+def Al_transition_radiation():
     """Load a 20 keV aluminium transition-radiation spectrum in detector counts."""
-    return hs.load(_resolve_dir() / "aluminium_tr.hspy")
+    return hs.load(_resolve_dir() / "Al_transition-radiation.hspy")

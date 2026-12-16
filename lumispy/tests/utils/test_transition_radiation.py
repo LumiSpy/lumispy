@@ -287,3 +287,13 @@ def test_reference_probability():
         [[3.26921315e-8, 2.17947543e-8], [5.96102776e-8, 3.97401851e-8]],
         rtol=1e-6, atol=0,
     )
+
+
+def test_bundled_al_reference_probability():
+    # McPeak n + ik, squared for Coenen's TRfarfieldcalculation_nm (85c29f0).
+    # Integrate its angular intensity over the backward hemisphere.
+    spectrum = transition_radiation_nm(
+        electron_energy=20, material_dataset="Al_mcpeak",
+        spectral_axis=[400., 600.], angular_axis=(0, 90, 91),
+    )
+    assert_allclose(spectrum.data, [3.36594257e-7, 2.52809184e-7], rtol=1e-6, atol=0)

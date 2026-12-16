@@ -147,9 +147,9 @@ class TestCommonLumi:
             s1.normalize(inplace=True)
 
     test_data = [
-        ([[1, 2]], [2, 1], [[2, 2]], [[0.5, 2]]),
+        ([[1, 2]], [2, 1], [[2, 2]], [[2, 0.5]]),
         ([[1, 2]], [1, 2], [[1, 4]], [[1, 1]]),
-        ([[1, 2], [4, 8]], [0.5, 0.5], [[0.5, 1], [2, 4]], [[2, 4], [8, 16]]),
+        ([[1, 2], [4, 8]], [0.5, 0.5], [[0.5, 1], [2, 4]], [[0.5, 0.25], [0.125, 0.0625]]),
     ]
 
     @pytest.mark.parametrize("s, ref, exp1, exp2", test_data)
@@ -214,3 +214,17 @@ class TestCommonLumi:
         result = s.spectral_response_correction(ref)
 
         assert np.allclose(result.data, np.ones_like(10 * 20, shape=(10, 20)) * 2)
+
+
+@pytest.mark.parametrize("inplace", [False, True])
+def test_response_on_measured_axis(inplace):
+    measured = LumiSpectrum(np.array([2., 4., 8.]))
+    measured.axes_manager.signal_axes[0].offset = 0.5
+    standard = LumiSpectrum(np.array([10., 20., 30., 40.]))
+    result = measured.calculate_spectral_response(standard, inplace=inplace)
+    np.testing.assert_allclose(result.data, [7.5, 6.25, 4.375])
+    np.testing.assert_allclose(result.axes_manager.signal_axes[0].axis, [0.5, 1.5, 2.5])
+    if inplace:
+        assert result is measured
+    else:
+        np.testing.assert_array_equal(measured.data, [2., 4., 8.])
