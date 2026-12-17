@@ -147,9 +147,9 @@ class TestCommonLumi:
             s1.normalize(inplace=True)
 
     test_data = [
-        ([[1, 2]], [2, 1], [[2, 2]], [[0.5, 2]]),
+        ([[1, 2]], [2, 1], [[2, 2]], [[2, 0.5]]),
         ([[1, 2]], [1, 2], [[1, 4]], [[1, 1]]),
-        ([[1, 2], [4, 8]], [0.5, 0.5], [[0.5, 1], [2, 4]], [[2, 4], [8, 16]]),
+        ([[1, 2], [4, 8]], [0.5, 0.5], [[0.5, 1], [2, 4]], [[0.5, 0.25], [0.125, 0.0625]]),
     ]
 
     @pytest.mark.parametrize("s, ref, exp1, exp2", test_data)
@@ -173,6 +173,26 @@ class TestCommonLumi:
         s.spectral_response_correction(ref, inplace=True)
         assert np.allclose(s.data, LumiSpectrum(exp1).data)
 
+    def test_spectral_response_same_size_shifted_axes(self):
+        sig = LumiSpectrum(np.ones(5))
+        ref = LumiSpectrum(np.arange(1., 6.))
+        ref.axes_manager.signal_axes[0].offset = 0.5
+        with pytest.warns(UserWarning, match="cropped"):
+            sig.spectral_response_correction(ref, inplace=True)
+        np.testing.assert_array_equal(sig.axes_manager.signal_axes[0].axis, [1, 2, 3, 4])
+        np.testing.assert_allclose(sig.data, [1.5, 2.5, 3.5, 4.5])
+
+    def test_spectral_response_without_overlap(self):
+        signal = LumiSpectrum(np.ones(5))
+        reference = LumiSpectrum(np.ones(5))
+        reference.axes_manager.signal_axes[0].offset = 10
+        with pytest.raises(ValueError, match="does not overlap"):
+            signal.spectral_response_correction(reference, inplace=True)
+        np.testing.assert_array_equal(
+            signal.axes_manager.signal_axes[0].axis, np.arange(5)
+        )
+        np.testing.assert_array_equal(signal.data, np.ones(5))
+
     def test_spectral_response_warns_when_cropped(self):
         s = LumiSpectrum(np.arange(10, dtype=float))
         ref = LumiSpectrum(np.ones(6, dtype=float))
@@ -194,3 +214,17 @@ class TestCommonLumi:
         result = s.spectral_response_correction(ref)
 
         assert np.allclose(result.data, np.ones_like(10 * 20, shape=(10, 20)) * 2)
+
+
+@pytest.mark.parametrize("inplace", [False, True])
+def test_response_on_measured_axis(inplace):
+    measured = LumiSpectrum(np.array([2., 4., 8.]))
+    measured.axes_manager.signal_axes[0].offset = 0.5
+    standard = LumiSpectrum(np.array([10., 20., 30., 40.]))
+    result = measured.calculate_spectral_response(standard, inplace=inplace)
+    np.testing.assert_allclose(result.data, [7.5, 6.25, 4.375])
+    np.testing.assert_allclose(result.axes_manager.signal_axes[0].axis, [0.5, 1.5, 2.5])
+    if inplace:
+        assert result is measured
+    else:
+        np.testing.assert_array_equal(measured.data, [2., 4., 8.])

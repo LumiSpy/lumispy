@@ -40,6 +40,25 @@ analysis (therefore the default is ``inplace=False``).
 
     >>> s.normalize(pos=450)
 
+
+
+.. _measured_background:
+
+Removing a measured background spectrum
+=======================================
+
+A dark spectrum measured with the same detector settings can be subtracted
+using the :external:meth:`~hyperspy.api.signals.Signal1D.remove_background`
+method (HyperSpy 2.5.0 or later). The ``Scalable fixed pattern`` background type
+accepts a measured :external:class:`~hyperspy.api.signals.Signal1D`. Acquire the background with
+matching exposure time, binning, wavelength calibration and optical path.
+See :ref:`sphx_glr_auto_examples_data_processing_remove_measured_background.py`
+for an example workflow.
+
+.. note::
+    The older :meth:`~.signals.luminescence_spectrum.LumiSpectrum.remove_background_from_file`
+    method is deprecated and will be removed in a future release.
+
 .. _peak_props:
 
 Peak positions and properties
@@ -214,3 +233,56 @@ HyperSpy <signal.indexing>`.
     >>> s.crop_edges(crop_px=2)
 
 *[TODO: add possibility to crop different amounts of pixels on different sides]*
+
+
+.. _spectral_response:
+
+Spectral response correction
+============================
+
+Multiply a dark-subtracted luminescence spectrum by a correction curve with
+:meth:`~.signals.common_luminescence.CommonLumi.spectral_response_correction`.
+The correction curve must represent the optical components and settings
+used to acquire the sample spectrum.
+
+Use :meth:`~.signals.common_luminescence.CommonLumi.calculate_spectral_response`
+on the dark-subtracted calibration measurement with the known reference
+spectrum as its argument. The method divides the reference by the measurement.
+Possible references include a calibrated lamp spectrum or a calculated photon
+yield. Express both spectra per unit wavelength. For a relative correction,
+you may normalize the curve where the calibration signal is reliable.
+
+Transition radiation as a reference
+-----------------------------------
+
+:func:`~lumispy.utils.transition_radiation_nm` calculates the photon yield
+from a metal following Brenny et al. [Brenny]_. Use the beam energy of the
+measurement and choose angular limits representing the collection geometry.
+See :ref:`sphx_glr_auto_examples_data_processing_transition_radiation_response.py`
+to see how the calculated curve is used to correct an AlN spectrum.
+
+.. _optical_constants:
+
+Optical constants
+-----------------
+
+LumiSpy provides optical constants for modelling transition radiation
+as HyperSpy ``ComplexSignal1D`` datasets for several materials.
+Use :func:`~lumispy.data.list_optical_constants` to print the available
+names or :func:`~lumispy.data.supported_optical_constants` to obtain them as a
+tuple. Load a dataset with :func:`~lumispy.data.load_optical_constants`.
+
+The dataset's signal-axis name and units specify wavelength (nm or µm) or
+photon energy (eV); ``OpticalConstants.data_kind`` identifies whether the
+complex values are refractive indices or relative permittivities. See the
+``lumispy/data/optical_constants/README.md`` file for the text-file import
+format and :func:`~lumispy.utils.optical_constants_to_signal` for conversion to a signal object.
+
+.. code-block:: python
+
+    >>> import lumispy as lum
+    >>> lum.data.list_optical_constants()  # doctest: +SKIP
+    >>> data = lum.data.load_optical_constants("Al_mcpeak")
+    >>> spectrum = lum.utils.transition_radiation_nm(
+    ...     material_dataset=data, spectral_axis=(400.0, 800.0, 5)
+    ... )
