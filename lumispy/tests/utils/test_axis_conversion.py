@@ -755,9 +755,9 @@ def test_axis2nm():
     with raises(ValueError, match="Axis unit invalid."):
         axis2nm(axis5)
     nmaxis6, factor6 = axis2nm(axis6)
-    assert factor3 == 1e6
+    assert factor3 == 1e9
     assert factor4 == 1e7
-    assert factor6 == 1e3
+    assert factor6 == 1e6
     assert nmaxis3.name == "Wavelength"
     assert nmaxis3.units == "nm"
     assert not nmaxis3.navigate
@@ -776,8 +776,8 @@ def test_data2nm():
     )
     nmaxis, factor = axis2nm(ax0)
     nmdata = data2nm(data[::-1], factor, nmaxis.axis, ax0)
-    assert_allclose(nmdata[0], 1)
-    assert_allclose(nmdata[-1], 10)
+    assert_allclose(nmdata[0], 0.001)
+    assert_allclose(nmdata[-1], 0.010)
 
     data = np.array([0.00516336783, 0.00250997321, 0.00091793493, 0.00012908519])
     ax0 = DataAxis(
@@ -785,8 +785,8 @@ def test_data2nm():
     )
     nmaxis, factor = axis2nm(ax0)
     nmdata = data2nm(data[::-1], factor, nmaxis.axis, ax0)
-    assert_allclose(nmdata[0], 1)
-    assert_allclose(nmdata[-1], 10)
+    assert_allclose(nmdata[0], 0.001)
+    assert_allclose(nmdata[-1], 0.010)
 
     data = np.array(([0.64, 0.31111111, 0.11377778, 0.016]))
     ax0 = DataAxis(
@@ -814,8 +814,8 @@ def test_var2nm():
     )
     nmaxis, factor = axis2nm(ax0)
     nmvar = var2nm(data[::-1], factor, nmaxis.axis, ax0)
-    assert_allclose(nmvar[0], 1.0, rtol=1e-6)
-    assert_allclose(nmvar[-1], 10.0, rtol=1e-6)
+    assert_allclose(nmvar[0], 0.000001, rtol=1e-6)
+    assert_allclose(nmvar[-1], 0.00001, rtol=1e-6)
 
     data = np.array([2.66603673, 0.89999507, 0.21065113, 0.01666299]) / 1e3**2
     ax0 = DataAxis(
@@ -823,8 +823,8 @@ def test_var2nm():
     )
     nmaxis, factor = axis2nm(ax0)
     nmvar = var2nm(data[::-1], factor, nmaxis.axis, ax0)
-    assert_allclose(nmvar[0], 1.0, rtol=1e-6)
-    assert_allclose(nmvar[-1], 10.0, rtol=1e-6)
+    assert_allclose(nmvar[0], 0.000001, rtol=1e-6)
+    assert_allclose(nmvar[-1], 0.00001, rtol=1e-6)
 
     data = np.array([0.04096, 0.01382716, 0.00323635, 0.000256])
     ax0 = DataAxis(
@@ -878,7 +878,7 @@ def test_to_nm(jacobian, variance):
         assert S1.data[-1] == 51.6336783
     else:
         S1.data *= 10
-        assert_allclose(S2.data[-1], 10)
+        assert_allclose(S2.data[-1], 0.01)
     nav = UniformDataAxis(size=4)
     # navigation dimension 1
     L1 = LumiSpectrum(

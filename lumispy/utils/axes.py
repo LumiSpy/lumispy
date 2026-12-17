@@ -112,10 +112,10 @@ def axis2nm(ax0):
         factor = 1e7  # correction factor for intensity
     elif ax0.units == "eV":
         nmaxis = eV2nm(ax0.axis)[::-1].astype("float")
-        factor = 1e6
+        factor = 1e9
     elif ax0.units == "meV":
         nmaxis = eV2nm(ax0.axis / 1000)[::-1].astype("float")
-        factor = 1e3
+        factor = 1e6
     else:
         raise ValueError("Axis unit invalid.")
     axis = DataAxis(axis=nmaxis, name="Wavelength", units="nm", navigate=False)
