@@ -70,8 +70,8 @@ def test_axis2eV():
     evaxis4, factor4 = axis2eV(axis4)
     with raises(ValueError, match="Axis unit invalid."):
         axis2eV(axis5)
-    assert factor == 1e6
-    assert factor2 == 1e3
+    assert factor == 1e9
+    assert factor2 == 1e6
     assert factor4 == 1
     assert evaxis.name == "Energy"
     assert evaxis.units == "eV"
@@ -90,17 +90,17 @@ def test_data2eV():
     ax0 = DataAxis(axis=arange(200, 400, 10), units="nm")
     evaxis, factor = axis2eV(ax0)
     evdata = data2eV(data, factor, evaxis.axis, ax0)
-    assert_allclose(evdata[0], 12.271168)
+    assert_allclose(evdata[0], 12271.168)
 
     ax0 = DataAxis(axis=arange(0.2, 0.4, 0.01), units="µm")
     evaxis, factor = axis2eV(ax0)
     evdata = data2eV(data, factor, evaxis.axis, ax0)
-    assert_allclose(evdata[0], 12.271168e-3)
+    assert_allclose(evdata[0], 12271.168e-3)
 
     ax0 = DataAxis(axis=arange(10000, 20000, 2000), units=r"cm$^{-1}$")
     evaxis, factor = axis2eV(ax0)
     evdata = data2eV(data, factor, evaxis.axis, ax0)
-    assert_allclose(evdata[0], 806.554)
+    assert_allclose(evdata[0], 806554)
 
     ax0 = DataAxis(axis=linspace(0.4, 0.8, 4), units="no unit")
     with raises(ValueError, match="Axis unit invalid."):
@@ -112,16 +112,16 @@ def test_var2eV():
     ax0 = DataAxis(axis=linspace(400, 800, 4), units="nm")
     evaxis, factor = axis2eV(ax0)
     evvar = var2eV(data[::-1], factor, evaxis.axis, ax0)
-    assert_allclose(evvar[0], 2.66603673, rtol=1e-6)
-    assert_allclose(evvar[-1], 0.01666299, rtol=1e-6)
+    assert_allclose(evvar[0], 2666036.73, rtol=1e-6)
+    assert_allclose(evvar[-1], 16662.986618, rtol=1e-6)
 
     data = linspace(1, 10, 4) * (1e3**2)
     ax0 = DataAxis(axis=linspace(400, 800, 4) / 1e3, units="µm")
     evaxis, factor = axis2eV(ax0)
-    assert_allclose(factor, 1e3)
+    assert_allclose(factor, 1e6)
     evvar = var2eV(data[::-1], factor, evaxis.axis, ax0)
-    assert_allclose(evvar[0], 2.66603673, rtol=1e-6)
-    assert_allclose(evvar[-1], 0.01666299, rtol=1e-6)
+    assert_allclose(evvar[0], 2666036.73, rtol=1e-6)
+    assert_allclose(evvar[-1], 16662.986618, rtol=1e-6)
 
     data = np.array([0.04096, 0.01382716, 0.00323635, 0.000256])
     ax0 = DataAxis(
@@ -129,8 +129,8 @@ def test_var2eV():
     )
     evaxis, factor = axis2eV(ax0)
     evvar = var2eV(data, factor, evaxis.axis, ax0)
-    assert_allclose(evvar[0], 2.66603673, rtol=1e-3)
-    assert_allclose(evvar[-1], 0.01666299, rtol=1e-3)
+    assert_allclose(evvar[0], 2666036.73, rtol=1e-3)
+    assert_allclose(evvar[-1], 16662.986618, rtol=1e-3)
 
     ax0 = DataAxis(axis=linspace(0.4, 0.8, 4), units="no unit")
     with raises(ValueError, match="Axis unit invalid."):
@@ -175,7 +175,7 @@ def test_to_eV(jacobian, variance):
         assert S1.data[-1] == 20
     else:
         S1.data *= 10
-        assert_allclose(S2.data[-1], 0.06454526)
+        assert_allclose(S2.data[-1], 64.545261)
     nav = UniformDataAxis(size=4)
     # navigation dimension 1
     L1 = LumiSpectrum(
@@ -357,8 +357,8 @@ def test_data2invcm():
     )
     invcmaxis, factor = axis2invcm(ax0)
     invcmdata = data2invcm(data, factor, invcmaxis.axis, ax0)
-    assert_allclose(invcmdata[0], 0.64017633)
-    assert_allclose(invcmdata[-1], 0.01600453, rtol=1e-6)
+    assert_allclose(invcmdata[0], 0.00064017633)
+    assert_allclose(invcmdata[-1], 0.00001600453, rtol=1e-6)
 
     ax0 = DataAxis(axis=linspace(0.4, 0.8, 4), units="no unit")
     with raises(ValueError, match="Axis unit invalid."):
@@ -386,8 +386,8 @@ def test_var2invcm():
     )
     invcmaxis, factor = axis2invcm(ax0)
     invcmvar = var2invcm(data, factor, invcmaxis.axis, ax0)
-    assert_allclose(invcmvar[0], 0.04096, rtol=1e-3)
-    assert_allclose(invcmvar[-1], 0.000256, rtol=1e-3)
+    assert_allclose(invcmvar[0], 0.00000004096, rtol=1e-3)
+    assert_allclose(invcmvar[-1], 0.000000000256, rtol=1e-3)
 
     data = np.array([2.66603673, 0.89999507, 0.21065113, 0.01666299]) / 1e3**2
     ax0 = DataAxis(
@@ -395,8 +395,8 @@ def test_var2invcm():
     )
     invcmaxis, factor = axis2invcm(ax0)
     invcmvar = var2invcm(data, factor, invcmaxis.axis, ax0)
-    assert_allclose(invcmvar[0], 0.04096, rtol=1e-3)
-    assert_allclose(invcmvar[-1], 0.000256, rtol=1e-3)
+    assert_allclose(invcmvar[0], 0.00000004096, rtol=1e-3)
+    assert_allclose(invcmvar[-1], 0.000000000256, rtol=1e-3)
 
     ax0 = DataAxis(axis=linspace(0.4, 0.8, 4), units="no unit")
     with raises(ValueError, match="Axis unit invalid."):

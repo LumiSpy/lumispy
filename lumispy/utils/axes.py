@@ -180,10 +180,10 @@ def axis2eV(ax0):
     # transform axis, invert direction
     elif ax0.units == "µm":
         evaxis = nm2eV(1000 * ax0.axis)[::-1].astype("float")
-        factor = 1e3  # correction factor for intensity
+        factor = 1e6  # correction factor for intensity
     elif ax0.units == "nm":
         evaxis = nm2eV(ax0.axis)[::-1].astype("float")
-        factor = 1e6
+        factor = 1e9
     else:
         raise ValueError("Axis unit invalid.")
     axis = DataAxis(axis=evaxis, name="Energy", units="eV", navigate=False)
@@ -208,7 +208,7 @@ def data2eV(data, factor, evaxis, ax0):
         return data * factor * c.h * c.c / (c.e * _n_air(ax0.axis[::-1]) * evaxis**2)
 
     elif ax0.units == r"cm$^{-1}$":
-        return data * 8.06554
+        return data * 8065.54
 
     else:
         raise ValueError("Axis unit invalid.")
@@ -231,7 +231,7 @@ def var2eV(variance, factor, evaxis, ax0):
         )
 
     elif ax0.units == r"cm$^{-1}$":
-        return variance * 8.06554**2
+        return variance * 8065.54**2
 
     else:
         raise ValueError("Axis unit invalid.")
@@ -272,7 +272,7 @@ def data2invcm(data, factor, invcmaxis, ax0):
         return data * factor / (invcmaxis**2)
 
     elif ax0.units in ("eV", "meV"):
-        return data * factor / 8.06554
+        return data * factor / 8065.54
 
     else:
         raise ValueError("Axis unit invalid.")
@@ -289,10 +289,10 @@ def var2invcm(variance, factor, invcmaxis, ax0):
         return variance * (factor / (invcmaxis**2)) ** 2
 
     elif ax0.units == "eV":
-        return variance / 8.06554**2
+        return variance / 8065.54**2
 
     elif ax0.units == "meV":
-        return variance * (factor**2) / 8.06554**2
+        return variance * (factor**2) / 8065.54**2
     else:
         raise ValueError("Axis unit invalid.")
 
