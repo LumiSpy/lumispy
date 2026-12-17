@@ -27,6 +27,8 @@ from .axes import (
     data2nm,
     var2nm,
     solve_grating_equation,
+    invcm2eV,
+    eV2invcm,
 )
 
 from .signals import (
@@ -45,6 +47,8 @@ __all__ = [
     "var2nm",
     "solve_grating_equation",
     "com",
+    "invcm2eV",
+    "eV2invcm",
 ]
 
 def __dir__():

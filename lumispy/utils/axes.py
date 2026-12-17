@@ -92,6 +92,16 @@ def eV2invcm(x):
     return x * 8065.54
 
 
+def nm2invcm(x):
+    r"""Convert wavelength (nm) to wavenumber (cm$^{-1}$)."""
+    return 1e7 / x
+
+
+def invcm2nm(x):
+    r"""Convert wavenumber (cm$^{-1}$) to wavelength (nm)."""
+    return 1e7 / x
+
+
 def axis2nm(ax0):
     """Convert given signal axis to wavelength scale (nm). Automatically checks axis units."""
     if ax0.units in ("nm", "µm"):
@@ -225,16 +235,6 @@ def var2eV(variance, factor, evaxis, ax0):
 
     else:
         raise ValueError("Axis unit invalid.")
-
-
-def nm2invcm(x):
-    r"""Convert wavelength (nm) to wavenumber (cm$^{-1}$)."""
-    return 1e7 / x
-
-
-def invcm2nm(x):
-    r"""Convert wavenumber (cm$^{-1}$) to wavelength (nm)."""
-    return 1e7 / x
 
 
 def axis2invcm(ax0):
