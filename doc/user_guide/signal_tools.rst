@@ -53,11 +53,11 @@ method (HyperSpy 2.5.0 or later). The ``Scalable fixed pattern`` background type
 accepts a measured :external:class:`~hyperspy.api.signals.Signal1D`. Acquire the background with
 matching exposure time, binning, wavelength calibration and optical path.
 See :ref:`sphx_glr_auto_examples_data_processing_remove_measured_background.py`
-for a worked example.
+for an example workflow.
 
 .. note::
     The older :meth:`~.signals.luminescence_spectrum.LumiSpectrum.remove_background_from_file`
-    method is deprecated.
+    method is deprecated and will be removed in a future release.
 
 .. _peak_props:
 

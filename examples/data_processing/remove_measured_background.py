@@ -8,16 +8,14 @@ and the ``Scalable fixed pattern`` background model (HyperSpy >= 2.5).
 """
 
 # %%
-# Load the experimental AlN spectrum image and the measured dark background
-# (single spectrum).
+# Load the AlN spectrum image and average over its spatial positions to
+# obtain one emission spectrum. The measured dark background is already a
+# single spectrum. The subtraction can also be applied at each position.
 import lumispy as lum
 
 spec = lum.data.AlN_spectrum().mean()
 bkg = lum.data.AlN_background()
 
-# %%
-# Plot the mean spectrum to keep the comparison in one dimension. The same
-# subtraction can be applied at every position of the original spectrum image.
 spec.plot()
 
 # %%
