@@ -34,8 +34,7 @@ hs.plot.plot_spectra(
 
 # %%
 # Use the nominal offset for the calibration. Dividing by the local channel
-# width converts counts per channel to counts per nm. For AlN this changes
-# the 208-to-400 nm intensity ratio by less than 0.01%.
+# width converts counts per channel to counts per nm.
 al = raw.isig[200.0:800.0]
 wavelength = al.axes_manager.signal_axes[0]
 tr_spec = (al - 300.0) / np.gradient(wavelength.axis)
@@ -44,8 +43,8 @@ tr_spec.metadata.Signal.quantity = "Intensity (counts/nm)"
 tr_spec.plot()
 
 # %%
-# Calculate the Al photon yield following `Brenny et al.
-# <https://doi.org/10.1063/1.4885426>`_ using McPeak's optical constants.
+# Calculate the Al photon yield following Brenny et al. [Brenny]_ with
+# :func:`~lumispy.utils.transition_radiation_nm` and McPeak's optical constants.
 # The backward hemisphere approximates the collection geometry. Higher beam
 # current and acceleration voltage can improve the signal-to-noise ratio;
 # use the measured beam energy in the calculation.
@@ -80,6 +79,8 @@ sample = lum.data.AlN_spectrum().mean().remove_background(
     background_signal=lum.data.AlN_background(), yscale=False,
 )
 sample = sample.isig[201.0:799.0]
+# Converting to counts per nm changes the AlN 208-to-400 nm intensity
+# ratio by less than 0.01%.
 sample = sample / np.gradient(sample.axes_manager.signal_axes[0].axis)
 sample.metadata.Signal.quantity = "Intensity (counts/nm)"
 corrected = sample.spectral_response_correction(corr)

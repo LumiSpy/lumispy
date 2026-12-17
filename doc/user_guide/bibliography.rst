@@ -3,6 +3,9 @@
 Bibliography
 ************
 
+.. [Brenny] B. J. M. Brenny, T. Coenen and A. Polman, J. Appl. Phys. **115**,
+    244307 (2014). `doi:10.1063/1.4885426 <https://doi.org/10.1063/1.4885426>`_
+
 .. [Mooney] J. Mooney and P. Kambhampati, The Journal of
     Physical Chemistry Letters **4**, 3316 (2013).
     `doi:10.1021/jz401508t <https://doi.org/10.1021/jz401508t>`_

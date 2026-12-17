@@ -53,11 +53,11 @@ method (HyperSpy 2.5.0 or later). The ``Scalable fixed pattern`` background type
 accepts a measured :external:class:`~hyperspy.api.signals.Signal1D`. Acquire the background with
 matching exposure time, binning, wavelength calibration and optical path.
 See :ref:`sphx_glr_auto_examples_data_processing_remove_measured_background.py`
-for a worked example.
+for an example workflow.
 
 .. note::
     The older :meth:`~.signals.luminescence_spectrum.LumiSpectrum.remove_background_from_file`
-    method is deprecated.
+    method is deprecated and will be removed in a future release.
 
 .. _peak_props:
 
@@ -242,33 +242,32 @@ Spectral response correction
 
 Multiply a dark-subtracted luminescence spectrum by a correction curve with
 :meth:`~.signals.common_luminescence.CommonLumi.spectral_response_correction`.
-The curve must describe the optical components and settings used for the sample.
+The correction curve must represent the optical components and settings
+used to acquire the sample spectrum.
 
-To obtain a relative curve, divide a known reference by its dark-subtracted
-calibration measurement using
-:meth:`~.signals.common_luminescence.CommonLumi.calculate_spectral_response`.
-A calibrated lamp or a calculated photon yield provides the reference spectrum.
-Express both spectra per unit wavelength and normalize the curve at a
-wavelength with a reliable calibration signal.
+Use :meth:`~.signals.common_luminescence.CommonLumi.calculate_spectral_response`
+on the dark-subtracted calibration measurement with the known reference
+spectrum as its argument. The method divides the reference by the measurement.
+Possible references include a calibrated lamp spectrum or a calculated photon
+yield. Express both spectra per unit wavelength. For a relative correction,
+you may normalize the curve where the calibration signal is reliable.
 
 Transition radiation as a reference
 -----------------------------------
 
 :func:`~lumispy.utils.transition_radiation_nm` calculates the photon yield
-from a metal using the procedure of `Brenny et al.
-<https://doi.org/10.1063/1.4885426>`_. Use the beam energy of the measurement
-and choose angular limits representing the collection geometry.
+from a metal following Brenny et al. [Brenny]_. Use the beam energy of the
+measurement and choose angular limits representing the collection geometry.
 See :ref:`sphx_glr_auto_examples_data_processing_transition_radiation_response.py`
-for the calculation and its application to AlN.
+to see how the calculated curve is used to correct an AlN spectrum.
 
 .. _optical_constants:
 
 Optical constants
 -----------------
 
-Transition-radiation modelling can provide a reference for determining the
-spectral response of a cathodoluminescence setup. LumiSpy includes optical
-constants for several materials as HyperSpy ``ComplexSignal1D`` datasets.
+LumiSpy provides optical constants for modelling transition radiation
+as HyperSpy ``ComplexSignal1D`` datasets for several materials.
 Use :func:`~lumispy.data.list_optical_constants` to print the available
 names or :func:`~lumispy.data.supported_optical_constants` to obtain them as a
 tuple. Load a dataset with :func:`~lumispy.data.load_optical_constants`.
@@ -287,7 +286,3 @@ format and :func:`~lumispy.utils.optical_constants_to_signal` for conversion to 
     >>> spectrum = lum.utils.transition_radiation_nm(
     ...     material_dataset=data, spectral_axis=(400.0, 800.0, 5)
     ... )
-
-Use the calculated spectrum and a measured transition-radiation spectrum to
-derive an instrument response curve. Experimental geometry and detector
-settings must still be accounted for when deriving an instrument response.
