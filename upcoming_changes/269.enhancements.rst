@@ -1,3 +1,3 @@
 Extends the signal axis conversion. New conversion paths:  eV (meV) -> nm, invcm -> nm, eV (meV) -> invcm, invcm -> eV.
 to_eV() conversions from nm/µm now convert signal data intensities and noise variance to per-eV
-(instead of per-meV) when jacobian=True.
+(instead of per-meV) when ``jacobian=True``.
