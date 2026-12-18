@@ -40,6 +40,21 @@ def asymmetric_peak_map():
         return hs.load(file_path, mode="r", reader="hspy")
 
 
+def ingan_hyperspectral_map():
+    """Load an InGaN cathodoluminescence spectrum image.
+
+    The map contains 20 × 20 spectra with 334 wavelength channels.
+
+    Returns
+    -------
+    :py:class:`~lumispy.signals.CLSpectrum`
+    """
+    file_path = _resolve_dir().joinpath("ingan_hyperspectral_map.hspy")
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", category=UserWarning)
+        return hs.load(file_path, mode="r", reader="hspy")
+
+
 def nanoparticles():
     """Load an exemplary dataset containing a 2d map of spectra with one peak that is not present at all positions of the map. The spectra contain a lot of noise.
 
