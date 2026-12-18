@@ -145,7 +145,7 @@ def data2nm(data, factor, nmaxis, ax0):
 
 
 def var2nm(variance, factor, nmaxis, ax0):
-    """The variance is converted doing a inverted squared Jacobian renormalization to
+    """The variance is converted doing an inverted squared Jacobian renormalization to
     match with the transformation of the data.
     """
     if ax0.units == "eV":
