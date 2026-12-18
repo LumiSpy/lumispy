@@ -22,6 +22,8 @@ from numpy.testing import assert_allclose
 from pytest import raises, mark, warns
 
 from hyperspy.axes import DataAxis, UniformDataAxis
+from lumispy import data
+from lumispy import data
 from lumispy.signals import LumiSpectrum, LumiTransientSpectrum
 from hyperspy.signals import BaseSignal
 from lumispy.utils.axes import (
@@ -1106,3 +1108,20 @@ def test_full_round_trip_conversion():
     # meV to nm
     from_meV_syn_nm_spectra = syn_meV_spectra.to_nm(inplace=False)
     assert_spectra_equal(from_meV_syn_nm_spectra, syn_spectra, 1e-3)
+
+
+def test_reject_raman():
+    syn_axis_data = np.linspace(400, 800, 4)
+    syn_axis = DataAxis(
+        axis=syn_axis_data, name="Raman Shift", units=r"cm$^{-1}$", navigate=False
+    )
+    syn_data = np.linspace(1, 10, 4)
+    syn_spectra = LumiSpectrum(data=syn_data)
+    syn_spectra.axes_manager.set_axis(syn_axis, 0)
+    syn_spectra.estimate_poissonian_noise_variance()
+
+    with raises(ValueError, match="Axis is in relative-shift."):
+        syn_spectra.to_eV()
+
+    with raises(ValueError, match="Axis is in relative-shift."):
+        syn_spectra.to_nm()

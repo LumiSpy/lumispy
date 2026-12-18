@@ -524,6 +524,9 @@ class CommonLumi:
         if self.axes_manager.signal_axes[0].units in ("eV", "meV"):
             raise ValueError("Axis unit is already eV/meV.")
 
+        if self.axes_manager.signal_axes[0].name == "Raman Shift":
+            raise ValueError("Axis is in relative-shift.")
+
         evaxis, factor = axis2eV(self.axes_manager.signal_axes[0])
 
         flipdata = self.axes_manager.signal_axes[0].units in ("nm", "µm")
@@ -598,6 +601,9 @@ class CommonLumi:
         """
         if self.axes_manager.signal_axes[0].units in ("nm", "µm"):
             raise ValueError("Axis unit is already nm/µm.")
+
+        if self.axes_manager.signal_axes[0].name == "Raman Shift":
+            raise ValueError("Axis is in relative-shift.")
 
         nmaxis, factor = axis2nm(self.axes_manager.signal_axes[0])
 
