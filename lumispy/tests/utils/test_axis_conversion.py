@@ -23,6 +23,7 @@ from pytest import raises, mark, warns
 
 from hyperspy.axes import DataAxis, UniformDataAxis
 from lumispy.signals import LumiSpectrum, LumiTransientSpectrum
+from hyperspy.signals import BaseSignal
 from lumispy.utils.axes import (
     nm2eV,
     eV2nm,
@@ -1009,3 +1010,97 @@ def test_metadata(jacobian):
         {"from": "eV", "to": "cm$^{-1}$"},
         {"from": "cm$^{-1}$", "to": "nm"},
     ]
+
+
+def assert_spectra_equal(spectrum1, spectrum2, rtol=1e-7):
+
+    assert np.allclose(spectrum1.data, spectrum2.data, rtol=rtol)
+
+    assert np.allclose(
+        spectrum1.axes_manager[0].axis, spectrum2.axes_manager[0].axis, rtol=rtol
+    )
+
+    assert spectrum1.metadata.has_item("Signal.Noise_properties.variance")
+
+    assert spectrum2.metadata.has_item("Signal.Noise_properties.variance")
+
+    variance1 = spectrum1.get_noise_variance()
+    variance2 = spectrum2.get_noise_variance()
+
+    assert np.allclose(variance1.data, variance2.data, rtol=rtol)
+
+
+def test_full_round_trip_conversion():
+
+    syn_axis_data = np.linspace(400, 800, 4)
+    syn_axis = DataAxis(
+        axis=syn_axis_data, name="Wavelength", units="nm", navigate=False
+    )
+    syn_data = np.linspace(1, 10, 4)
+    syn_spectra = LumiSpectrum(data=syn_data)
+    syn_spectra.axes_manager.set_axis(syn_axis, 0)
+    syn_spectra.estimate_poissonian_noise_variance()
+
+    syn_axis_data2 = np.linspace(0.4, 0.8, 4)
+    syn_axis2 = DataAxis(
+        axis=syn_axis_data2, name="Wavelength", units="µm", navigate=False
+    )
+    syn_data2 = np.linspace(1000, 10000, 4)
+    syn_spectra2 = LumiSpectrum(data=syn_data2)
+    syn_spectra2.axes_manager.set_axis(syn_axis2, 0)
+    syn_var_data2 = np.linspace(1, 10, 4) * (1e3**2)
+    variance = BaseSignal(data=syn_var_data2)
+    variance.axes_manager.set_axis(syn_axis2, 0)
+    syn_spectra2.set_noise_variance(variance)
+
+    syn_axis3 = DataAxis(
+        axis=np.array([1549.37635, 1859.2496, 2324.05725, 3098.7288]),
+        name="Energy",
+        units="meV",
+    )
+    syn_data3 = (
+        np.array([5163.36782905, 2509.9732058, 917.93493195, 129.08519132]) / 1e3
+    )
+    syn_meV_spectra = LumiSpectrum(data=syn_data3)
+    syn_meV_spectra.axes_manager.set_axis(syn_axis3, 0)
+    syn_var_data3 = (
+        np.array([2666036.7338103, 899995.0705511, 210651.13482534, 16662.98661777])
+        / 1e3**2
+    )
+    variance3 = BaseSignal(data=syn_var_data3)
+    variance3.axes_manager.set_axis(syn_axis3, 0)
+    syn_meV_spectra.set_noise_variance(variance3)
+
+    # µm and nm to eV
+    new_syn_eV_spectra = syn_spectra.to_eV(inplace=False)
+    new_syn_eV_spectra2 = syn_spectra2.to_eV(inplace=False)
+    assert_spectra_equal(new_syn_eV_spectra, new_syn_eV_spectra2)
+
+    # µm and nm to invcm
+    new_syn_invcm_spectra = syn_spectra.to_invcm(inplace=False)
+    new_syn_invcm_spectra2 = syn_spectra2.to_invcm(inplace=False)
+    assert_spectra_equal(new_syn_invcm_spectra, new_syn_invcm_spectra2)
+
+    # eV to invcm
+    fromeV_syn_invcm_spectra = new_syn_eV_spectra.to_invcm(inplace=False)
+    assert_spectra_equal(fromeV_syn_invcm_spectra, new_syn_invcm_spectra, 1e-3)
+
+    # meV to invcm
+    from_meV_syn_invcm_spectra = syn_meV_spectra.to_invcm(inplace=False)
+    assert_spectra_equal(from_meV_syn_invcm_spectra, new_syn_invcm_spectra, 1e-3)
+
+    # invcm to eV
+    frominvcm_syn_eV_spectra = new_syn_invcm_spectra.to_eV(inplace=False)
+    assert_spectra_equal(frominvcm_syn_eV_spectra, new_syn_eV_spectra, 1e-3)
+
+    # invcm to nm
+    frominvcm_syn_nm_spectra = new_syn_invcm_spectra.to_nm(inplace=False)
+    assert_spectra_equal(frominvcm_syn_nm_spectra, syn_spectra, 1e-3)
+
+    # eV to nm
+    fromev_syn_nm_spectra = new_syn_eV_spectra.to_nm(inplace=False)
+    assert_spectra_equal(fromev_syn_nm_spectra, syn_spectra, 1e-3)
+
+    # meV to nm
+    from_meV_syn_nm_spectra = syn_meV_spectra.to_nm(inplace=False)
+    assert_spectra_equal(from_meV_syn_nm_spectra, syn_spectra, 1e-3)
