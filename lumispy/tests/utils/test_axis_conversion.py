@@ -22,8 +22,6 @@ from numpy.testing import assert_allclose
 from pytest import raises, mark, warns
 
 from hyperspy.axes import DataAxis, UniformDataAxis
-from lumispy import data
-from lumispy import data
 from lumispy.signals import LumiSpectrum, LumiTransientSpectrum
 from hyperspy.signals import BaseSignal
 from lumispy.utils.axes import (
