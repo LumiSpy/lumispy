@@ -961,30 +961,32 @@ def test_metadata(jacobian):
 
     new_syn_eV_spectra = syn_spectra.to_eV(inplace=False, jacobian=jacobian)
     assert new_syn_eV_spectra.axes_manager.signal_axes[0].units == "eV"
-    assert new_syn_eV_spectra.metadata.axis_conversion.converted == True
-    assert new_syn_eV_spectra.metadata.axis_conversion.history == [
+    assert new_syn_eV_spectra.metadata.Signal.axis_conversion.converted == True
+    assert new_syn_eV_spectra.metadata.Signal.axis_conversion.history == [
         {"from": "nm", "to": "eV"}
     ]
 
     syn_spectra.to_eV(inplace=True, jacobian=jacobian)
     assert syn_spectra.axes_manager.signal_axes[0].units == "eV"
-    assert syn_spectra.metadata.axis_conversion.converted == True
-    assert syn_spectra.metadata.axis_conversion.history == [{"from": "nm", "to": "eV"}]
+    assert syn_spectra.metadata.Signal.axis_conversion.converted == True
+    assert syn_spectra.metadata.Signal.axis_conversion.history == [
+        {"from": "nm", "to": "eV"}
+    ]
 
     new_syn_invcm_spectra = new_syn_eV_spectra.to_invcm(
         inplace=False, jacobian=jacobian
     )
     assert new_syn_invcm_spectra.axes_manager.signal_axes[0].units == r"cm$^{-1}$"
-    assert new_syn_invcm_spectra.metadata.axis_conversion.converted == True
-    assert new_syn_invcm_spectra.metadata.axis_conversion.history == [
+    assert new_syn_invcm_spectra.metadata.Signal.axis_conversion.converted == True
+    assert new_syn_invcm_spectra.metadata.Signal.axis_conversion.history == [
         {"from": "nm", "to": "eV"},
         {"from": "eV", "to": "cm$^{-1}$"},
     ]
 
     new_syn_eV_spectra.to_invcm(inplace=True, jacobian=jacobian)
     assert new_syn_eV_spectra.axes_manager.signal_axes[0].units == r"cm$^{-1}$"
-    assert new_syn_eV_spectra.metadata.axis_conversion.converted == True
-    assert new_syn_eV_spectra.metadata.axis_conversion.history == [
+    assert new_syn_eV_spectra.metadata.Signal.axis_conversion.converted == True
+    assert new_syn_eV_spectra.metadata.Signal.axis_conversion.history == [
         {"from": "nm", "to": "eV"},
         {"from": "eV", "to": "cm$^{-1}$"},
     ]
@@ -994,8 +996,8 @@ def test_metadata(jacobian):
             inplace=False, jacobian=jacobian
         )
     assert new_syn_nm_spectra.axes_manager.signal_axes[0].units == "nm"
-    assert new_syn_nm_spectra.metadata.axis_conversion.converted == True
-    assert new_syn_nm_spectra.metadata.axis_conversion.history == [
+    assert new_syn_nm_spectra.metadata.Signal.axis_conversion.converted == True
+    assert new_syn_nm_spectra.metadata.Signal.axis_conversion.history == [
         {"from": "nm", "to": "eV"},
         {"from": "eV", "to": "cm$^{-1}$"},
         {"from": "cm$^{-1}$", "to": "nm"},
@@ -1004,8 +1006,8 @@ def test_metadata(jacobian):
     with warns(UserWarning, match=r"Signal has already been converted from nm"):
         new_syn_invcm_spectra.to_nm(inplace=True, jacobian=jacobian)
     assert new_syn_invcm_spectra.axes_manager.signal_axes[0].units == "nm"
-    assert new_syn_invcm_spectra.metadata.axis_conversion.converted == True
-    assert new_syn_invcm_spectra.metadata.axis_conversion.history == [
+    assert new_syn_invcm_spectra.metadata.Signal.axis_conversion.converted == True
+    assert new_syn_invcm_spectra.metadata.Signal.axis_conversion.history == [
         {"from": "nm", "to": "eV"},
         {"from": "eV", "to": "cm$^{-1}$"},
         {"from": "cm$^{-1}$", "to": "nm"},

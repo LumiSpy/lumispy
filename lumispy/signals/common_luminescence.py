@@ -382,8 +382,8 @@ class CommonLumi:
         newunit = newaxis.units
 
         conversion_history = (
-            list(self.metadata.axis_conversion.history)
-            if self.metadata.has_item("axis_conversion.history")
+            list(self.metadata.Signal.axis_conversion.history)
+            if self.metadata.Signal.has_item("axis_conversion.history")
             else []
         )
 
@@ -464,7 +464,11 @@ class CommonLumi:
                     )
 
         conversion_history.append({"from": oldunit, "to": newunit})
-        d = {"axis_conversion": {"converted": True, "history": conversion_history}}
+        d = {
+            "Signal": {
+                "axis_conversion": {"converted": True, "history": conversion_history}
+            }
+        }
         self.metadata.add_dictionary(d) if inplace else s2.metadata.add_dictionary(d)
 
         if not inplace:
