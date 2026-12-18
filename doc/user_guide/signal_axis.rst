@@ -1,12 +1,13 @@
 .. _signal_axis:
 
-Non-uniform signal axes
-***********************
+Signal axis unit conversions
+****************************
 
 LumiSpy facilitates the use of :external+hyperspy:ref:`non-uniform axes <data-axis>`,
 where the points of the axis vector are not uniformly spaced. This situation
 occurs in particular when converting a wavelength scale to energy (eV) or
-wavenumbers (e.g. for Raman shifts).
+wavenumbers (e.g. for Raman shifts). However, any other conversion between these
+three types of signal axes/units is also supported.
 
 The conversion of the signal axis can be performed using the functions 
 :meth:`~.signals.common_luminescence.CommonLumi.to_eV`,
@@ -20,7 +21,7 @@ and for energy both meV and eV are supported on the input axis.
 
 Accepted parameters are ``inplace=True/False`` (default is True), which
 determines whether the current signal object is modified or a new one is
-created, and ``jacobian=True/False`` (default is True, see
+created, and ``jacobian=True/False`` (default is True except for Raman shift, see
 :ref:`jacobian`).
 
 
@@ -70,9 +71,9 @@ exciting laser wavelength, the laser wavelength has to be passed to the function
 using the parameter ``laser`` using the same units as for the original axis 
 (e.g. 325 for nm or 0.325 for µm) unless it is contained in the 
 :ref:`metadata_structure` under ``Acquisition_instrument.Laser.wavelength``. 
-Note that the conversion to Raman shift is the variant where the conversion 
-function defaults to ``jacobian=False``. As it is a relative unit, further
-conversion to other units is not supported.
+Note that the conversion to Raman shift is the only case where the function 
+defaults to ``jacobian=False``. As it is a relative unit, further conversion to 
+other units is not supported.
 
 TODO: Automatically read laser wavelength from metadata if given there.
 
@@ -88,9 +89,12 @@ TODO: Automatically read laser wavelength from metadata if given there.
 Other axes unit conversions
 ===========================
 
-In analogy, the conversion :meth:`~.signals.common_luminescence.CommonLumi.to_nm`
-from either eV or :math:`\mathrm{cm}^{-1}` is supported, as well as the conversions
-between :math:`\mathrm{cm}^{-1}` and eV and vice versa.
+In analogy, the conversion 
+:meth:`~.signals.common_luminescence.CommonLumi.to_nm` from either eV or 
+:math:`\mathrm{cm}^{-1}` is supported, as well as the conversions between 
+:math:`\mathrm{cm}^{-1}` and eV and vice versa are also possible with the 
+functions :meth:`~.signals.common_luminescence.CommonLumi.to_eV` and 
+:meth:`~.signals.common_luminescence.CommonLumi.to_invcm`.
 
 .. _jacobian:
 
@@ -116,13 +120,18 @@ The minus sign just reflects the different directions of integration in
 the wavelength and energy domains. The same argument holds for the conversion
 from wavelength to wavenumber (just without the additional prefactors in the
 equation). The renormalization in LumiSpy is defined such that the intensity is
-converted from counts/nm (or counts/µm) to counts/meV. The following
+converted from counts/nm (or counts/µm) to counts/eV. The following
 figure illustrates the effect of the Jacobian transformation:
 
 .. image:: images/jacobian.png
   :width: 700
   :alt: Illustration of the Jacobian transformation from wavelength (nm) to energy (eV).
 
+.. note::
+  Up to version ``0.3.0``, conversion to eV was actually converting the 
+  intensity to counts/meV so that the numbers on the intensity scale did not get 
+  so large. This was changed to counts/eV in version ``0.4.0`` for consistency 
+  when support for a large range of unit conversions was introduced.
 
 .. _jacobian_variance:
 
@@ -140,7 +149,7 @@ it is converted into a :external:class:`hyperspy.api.signals.BaseSignal`
 object before the transformation.
 
 See the section on :ref:`fitting_variance` for more general information on data variance
-in the context of model fitting and the HyperSpy documentation on `
+in the context of model fitting and the HyperSpy documentation on
 :external+hyperspy:ref:`setting the noise properties <signal.noise_properties>`.
 
 .. Note::
