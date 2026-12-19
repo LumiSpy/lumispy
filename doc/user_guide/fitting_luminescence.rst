@@ -26,6 +26,27 @@ TODO: Show how to extract the *modeled signal* with all/one component.
 
 
 
+.. _fitting_transients:
+
+Fitting luminescence transients
+===============================
+
+The :class:`~lumispy.components.ConvGaussExp` component describes an
+exponential decay convolved with a Gaussian instrument response function
+(IRF). The parameters ``tau`` and ``sigma`` describe the decay time and
+Gaussian width, respectively. Both are expressed in the units of the time axis.
+
+Both components can be appended to a HyperSpy model. In
+:class:`~lumispy.components.ConvGaussTwoExp`, two decay terms have separate
+heights and lifetimes, but share the onset ``t0`` and Gaussian width
+``sigma``. The Gaussian FWHM describes the response width, whereas the
+exponential time constants describe the decays.
+
+See :ref:`sphx_glr_auto_examples_model_fitting_transient_model_fitting.py` for a
+single-exponential fit to a mean transient and
+:ref:`sphx_glr_auto_examples_model_fitting_gaassb_streak.py` for a
+two-exponential fit to a wavelength-integrated streak image.
+
 .. _fitting_variance:
 
 Signal variance (noise)

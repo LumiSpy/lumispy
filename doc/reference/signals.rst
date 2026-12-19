@@ -5,7 +5,7 @@
 
 .. autosummary::
    :nosignatures:
-   
+
    common_luminescence.CommonLumi
    common_transient.CommonTransient
    CLSEMSpectrum
