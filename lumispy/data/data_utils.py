@@ -66,3 +66,29 @@ def nanoparticles():
     with warnings.catch_warnings():
         warnings.simplefilter("ignore", category=UserWarning)
         return hs.load(file_path, mode="r", reader="hspy")
+
+
+def AlN_spectrum():
+    """Load an experimental AlN spectrum image with two navigation dimensions.
+
+    Returns
+    -------
+    :py:class:`~lumispy.signals.LumiSpectrum`
+    """
+    file_path = _resolve_dir().joinpath("AlN_spectrum.hspy")
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", category=UserWarning)
+        return hs.load(file_path, mode="r", reader="hspy")
+
+
+def AlN_background():
+    """Load the measured AlN dark background as a single spectrum.
+
+    Returns
+    -------
+    :py:class:`~lumispy.signals.LumiSpectrum`
+    """
+    file_path = _resolve_dir().joinpath("AlN_background.hspy")
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", category=UserWarning)
+        return hs.load(file_path, mode="r", reader="hspy")

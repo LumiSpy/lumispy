@@ -40,6 +40,25 @@ analysis (therefore the default is ``inplace=False``).
 
     >>> s.normalize(pos=450)
 
+
+
+.. _measured_background:
+
+Removing a measured background spectrum
+=======================================
+
+A dark spectrum measured with the same detector settings can be subtracted
+using the :external:meth:`~hyperspy.api.signals.Signal1D.remove_background`
+method (HyperSpy 2.5.0 or later). The ``Scalable fixed pattern`` background type
+accepts a measured :external:class:`~hyperspy.api.signals.Signal1D`. Acquire the background with
+matching exposure time, binning, wavelength calibration and optical path.
+See :ref:`sphx_glr_auto_examples_data_processing_remove_measured_background.py`
+for an example workflow.
+
+.. note::
+    The older :meth:`~.signals.luminescence_spectrum.LumiSpectrum.remove_background_from_file`
+    method is deprecated and will be removed in a future release.
+
 .. _peak_props:
 
 Peak positions and properties
